@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>愛迪樂物理治療所 - 114年度物理治療評估數據分析儀表板</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons (SVG) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        },
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(241, 245, 249, 1);
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800">
+
+    <div class="min-h-full flex flex-col">
+        <!-- 導覽列 -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-brand-600 text-white p-2 rounded-lg shadow-md shadow-brand-500/20">
+                        <i data-lucide="activity" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900 tracking-tight">愛迪樂物理治療所</h1>
+                        <p class="text-xs text-slate-500 font-medium">114年度 首次評估與六面向初評數據分析系統</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-100 text-brand-800">
+                        <span class="w-1.5 h-1.5 mr-1.5 bg-brand-500 rounded-full animate-pulse"></span>
+                        機構別：物理治療所
+                    </span>
+                    <button onclick="resetFilters()" class="text-slate-500 hover:text-brand-600 transition-colors flex items-center text-sm font-medium">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 mr-1"></i> 重設篩選
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要內容區 -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            
+            <!-- 篩選控制面板 -->
+            <section class="glass-card rounded-2xl p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5 text-brand-600"></i>
+                        <h2 class="text-lg font-bold text-slate-900">多維度篩選器</h2>
+                    </div>
+                    <span class="text-xs text-slate-400">篩選後，下方圖表、KPI 與明細表將同步即時更新</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <!-- 月份篩選 -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">月份篩選</label>
+                        <select id="filterMonth" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 text-slate-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                            <option value="all">全部月份 (1月 - 12月)</option>
+                            <option value="1月">1月</option>
+                            <option value="2月">2月</option>
+                            <option value="3月">3月</option>
+                            <option value="4月">4月</option>
+                            <option value="5月">5月</option>
+                            <option value="6月">6月 (有數據)</option>
+                            <option value="7月">7月 (有數據)</option>
+                            <option value="8月">8月 (有數據)</option>
+                            <option value="9月">9月 (有數據)</option>
+                            <option value="10月">10月 (有數據)</option>
+                            <option value="11月">11月 (有數據)</option>
+                            <option value="12月">12月</option>
+                        </select>
+                    </div>
+                    <!-- 性別篩選 -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">性別篩選</label>
+                        <select id="filterGender" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 text-slate-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                            <option value="all">所有性別</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    <!-- 年齡層篩選 -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">年齡層篩選</label>
+                        <select id="filterAge" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 text-slate-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                            <option value="all">所有年齡層</option>
+                            <option value="65歲以下">65歲以下</option>
+                            <option value="65-69歲">65-69歲</option>
+                            <option value="70-74歲">70-74歲</option>
+                            <option value="75-79歲">75-79歲</option>
+                            <option value="80-84歲">80-84歲</option>
+                            <option value="85歲以上">85歲以上</option>
+                        </select>
+                    </div>
+                    <!-- 快速統計按鈕 / 導出與下載 -->
+                    <div class="flex flex-col sm:flex-row items-end justify-end gap-2">
+                        <button onclick="exportCSV()" class="w-full bg-slate-700 hover:bg-slate-800 text-white font-medium rounded-xl px-3 py-2.5 text-xs transition-all flex items-center justify-center space-x-1.5 shadow-sm">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                            <span>導出 CSV 資料</span>
+                        </button>
+                        <button onclick="downloadHTML()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-xl px-3 py-2.5 text-xs transition-all flex items-center justify-center space-x-1.5 shadow-sm">
+                            <i data-lucide="file-down" class="w-4 h-4"></i>
+                            <span>下載 HTML 網頁</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KPI 卡片區 -->
+            <section class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <!-- KPI 1 -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm flex items-center justify-between border-l-4 border-l-emerald-500">
+                    <div class="space-y-1">
+                        <p class="text-xs font-semibold text-slate-500 tracking-wider uppercase">114 首次評估人數 (A)</p>
+                        <h3 id="kpi-first-assess" class="text-3xl font-extrabold text-slate-900">0</h3>
+                        <p class="text-xs text-slate-400">目前所選篩選條件累計</p>
+                    </div>
+                    <div class="p-3 bg-emerald-50 rounded-xl text-emerald-600">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <!-- KPI 2 -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm flex items-center justify-between border-l-4 border-l-brand-500">
+                    <div class="space-y-1">
+                        <p class="text-xs font-semibold text-slate-500 tracking-wider uppercase">有執行6面向初評人數 (B)</p>
+                        <h3 id="kpi-six-assess" class="text-3xl font-extrabold text-slate-900">0</h3>
+                        <p class="text-xs text-slate-400">各專業面向完整初評</p>
+                    </div>
+                    <div class="p-3 bg-brand-50 rounded-xl text-brand-600">
+                        <i data-lucide="user-check" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <!-- KPI 3 -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm flex items-center justify-between border-l-4 border-l-amber-500">
+                    <div class="space-y-1">
+                        <p class="text-xs font-semibold text-slate-500 tracking-wider uppercase">首次評估率 (A / B)</p>
+                        <h3 id="kpi-assess-rate" class="text-3xl font-extrabold text-slate-900">0.0%</h3>
+                        <p class="text-xs text-slate-400">評估目標完成率</p>
+                    </div>
+                    <div id="kpi-rate-bg" class="p-3 bg-amber-50 rounded-xl text-amber-600">
+                        <i data-lucide="percent" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <!-- KPI 4 -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm flex items-center justify-between border-l-4 border-l-indigo-500">
+                    <div class="space-y-1">
+                        <p class="text-xs font-semibold text-slate-500 tracking-wider uppercase">有效覆蓋月份</p>
+                        <h3 id="kpi-months-count" class="text-3xl font-extrabold text-slate-900">0 / 12</h3>
+                        <p class="text-xs text-slate-400">已執行並錄入數據月份</p>
+                    </div>
+                    <div class="p-3 bg-indigo-50 rounded-xl text-indigo-600">
+                        <i data-lucide="calendar" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 圖表展示區 -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 月份趨勢分析圖 (8 cols) -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm lg:col-span-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-900 text-base flex items-center">
+                                <i data-lucide="trending-up" class="w-5 h-5 text-brand-600 mr-2"></i>
+                                月份評估人數趨勢與評估率分佈
+                            </h3>
+                            <span class="text-xs bg-slate-100 px-2 py-1 rounded text-slate-500">柱狀：人數 | 線條：百分比</span>
+                        </div>
+                        <div class="h-80 relative">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 性別比例分布圖 (4 cols) -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm lg:col-span-4 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base mb-4 flex items-center">
+                            <i data-lucide="pie-chart" class="w-5 h-5 text-brand-600 mr-2"></i>
+                            性別評估結構與佔比
+                        </h3>
+                        <div class="h-64 relative flex items-center justify-center">
+                            <canvas id="genderChart"></canvas>
+                        </div>
+                        <div class="mt-4 flex justify-around text-center text-xs text-slate-500">
+                            <div>
+                                <span class="inline-block w-3.5 h-3.5 bg-sky-400 rounded-full mr-1 align-middle"></span>
+                                男性首次評估
+                                <p id="male-ratio" class="font-bold text-slate-800 text-sm mt-1">0人</p>
+                            </div>
+                            <div>
+                                <span class="inline-block w-3.5 h-3.5 bg-rose-400 rounded-full mr-1 align-middle"></span>
+                                女性首次評估
+                                <p id="female-ratio" class="font-bold text-slate-800 text-sm mt-1">0人</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 年齡層成效分析與指標雷達分析區 -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 年齡層評估情況 (7 cols) -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm lg:col-span-7">
+                    <h3 class="font-bold text-slate-900 text-base mb-4 flex items-center">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5 text-brand-600 mr-2"></i>
+                        各年齡層首次評估率與需求量分佈
+                    </h3>
+                    <div class="h-72 relative">
+                        <canvas id="ageChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 數據深度洞察與分析說明 (5 cols) -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm lg:col-span-5 flex flex-col justify-between bg-gradient-to-br from-slate-50 to-brand-50/20">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base mb-4 flex items-center">
+                            <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500 mr-2 animate-bounce"></i>
+                            臨床評估深度洞察 (114年度)
+                        </h3>
+                        <div class="space-y-4 text-sm text-slate-600 leading-relaxed overflow-y-auto max-h-[17.5rem] pr-2">
+                            <div class="p-3 bg-white/80 rounded-xl shadow-xs border border-slate-100">
+                                <span class="text-xs font-bold text-brand-600 uppercase">營運高峰 analysis</span>
+                                <p class="mt-1 font-semibold text-slate-800">8月份為全年度開案及評估量最高點</p>
+                                <p class="text-xs text-slate-500 mt-1">
+                                    8月共有 119 位有執行六面向初評的患者，並完成了 82 位首次評估，首次評估率達 <b>68.9%</b>，構成年度最核心的業務產能。
+                                </p>
+                            </div>
+                            <div class="p-3 bg-white/80 rounded-xl shadow-xs border border-slate-100">
+                                <span class="text-xs font-bold text-emerald-600 uppercase">高效率月份</span>
+                                <p class="mt-1 font-semibold text-slate-800">9月、11月 達成 100% 評估完成率</p>
+                                <p class="text-xs text-slate-500 mt-1">
+                                    雖然 9 月與 11 月個案基數較少，但在該月份新收案之個案皆能 100% 順利推進並完成首次評估，臨床作業流程極具效率。
+                                </p>
+                            </div>
+                            <div class="p-3 bg-white/80 rounded-xl shadow-xs border border-slate-100">
+                                <span class="text-xs font-bold text-indigo-600 uppercase">年齡族群特徵</span>
+                                <p class="mt-1 font-semibold text-slate-800">65-74歲之初評個案量佔最大宗</p>
+                                <p class="text-xs text-slate-500 mt-1">
+                                    此年齡區段為物理治療所之主要照護對象。高齡 85 歲以上族群雖然人數較少，但其首次評估率在部分月份亦有卓越的表現。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                        <span>數據更新日期：114年度結算</span>
+                        <span class="flex items-center text-brand-600"><i data-lucide="shield-check" class="w-3.5 h-3.5 mr-1"></i>資料已校對確認</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 數據明細列表 -->
+            <section class="glass-card rounded-2xl p-6 shadow-sm overflow-hidden">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-lg flex items-center">
+                            <i data-lucide="database" class="w-5 h-5 text-brand-600 mr-2"></i>
+                            評估數據明細與小計表
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-1">包含各月份、性別與年齡層細分數據</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <input type="text" id="tableSearch" onkeyup="searchTable()" placeholder="搜尋明細..." class="w-64 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                        </div>
+                        <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg text-xs">
+                            <button onclick="toggleTableMode('all')" id="mode-all-btn" class="px-2.5 py-1.5 rounded-md font-medium transition-all bg-white text-slate-800 shadow-xs">全部顯示</button>
+                            <button onclick="toggleTableMode('active')" id="mode-active-btn" class="px-2.5 py-1.5 rounded-md font-medium transition-all text-slate-600 hover:text-slate-800">僅顯示有數據</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-100 max-h-[500px]">
+                    <table class="w-full text-left text-xs border-collapse" id="dataTable">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 sticky top-0 z-10">
+                                <th class="p-3 font-semibold">執行院所</th>
+                                <th class="p-3 font-semibold">機構別</th>
+                                <th class="p-3 font-semibold">月份</th>
+                                <th class="p-3 font-semibold">性別</th>
+                                <th class="p-3 font-semibold">年齡層</th>
+                                <th class="p-3 font-semibold text-right">首次評估人數 (A)</th>
+                                <th class="p-3 font-semibold text-right">有執行6面向初評 (B)</th>
+                                <th class="p-3 font-semibold text-right">首次評估率 (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100" id="tableBody">
+                            <!-- JS將會動態渲染表格內容 -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- 頁尾 -->
+        <footer class="bg-slate-900 text-slate-400 text-xs py-6 mt-12 border-t border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="activity" class="w-4 h-4 text-brand-500"></i>
+                    <span class="font-semibold text-slate-200">愛迪樂物理治療所</span>
+                    <span>|</span>
+                    <span>114年度營運績效視覺化平台</span>
+                </div>
+                <div>
+                    <p>© 2026 愛迪樂物理治療所. 保留所有權利。 數據安全符合醫療常規規範。</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 原始數據結構定義與JS控制 -->
+    <script>
+        // 匯入使用者提供之完整數據集
+        const rawDataset = [
+            // 1月
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "1月", gender: "男", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "1月", gender: "男", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "1月", gender: "男", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "1月", gender: "男", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "1月", gender: "男", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "1月", gender: "男", age: "85歲以上", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "1月", gender: "女", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "1月", gender: "女", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "1月", gender: "女", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "1月", gender: "女", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "1月", gender: "女", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "1月", gender: "女", age: "85歲以上", first_assess: null, six_assess: null },
+            
+            // 2月
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "2月", gender: "男", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "2月", gender: "男", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "2月", gender: "男", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "2月", gender: "男", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "2月", gender: "男", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "2月", gender: "男", age: "85歲以上", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "2月", gender: "女", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "2月", gender: "女", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "2月", gender: "女", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "2月", gender: "女", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "2月", gender: "女", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "2月", gender: "女", age: "85歲以上", first_assess: null, six_assess: null },
+
+            // 3月
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "3月", gender: "男", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "3月", gender: "男", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "3月", gender: "男", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "3月", gender: "男", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "3月", gender: "男", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "3月", gender: "男", age: "85歲以上", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "3月", gender: "女", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "3月", gender: "女", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "3月", gender: "女", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "3月", gender: "女", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "3月", gender: "女", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "3月", gender: "女", age: "85歲以上", first_assess: null, six_assess: null },
+
+            // 4月
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "4月", gender: "男", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "4月", gender: "男", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "4月", gender: "男", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "4月", gender: "男", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "4月", gender: "男", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "4月", gender: "男", age: "85歲以上", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "4月", gender: "女", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "4月", gender: "女", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "4月", gender: "女", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "4月", gender: "女", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "4月", gender: "女", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "4月", gender: "女", age: "85歲以上", first_assess: null, six_assess: null },
+
+            // 5月
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "5月", gender: "男", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "5月", gender: "男", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "5月", gender: "男", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "5月", gender: "男", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "5月", gender: "男", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "5月", gender: "男", age: "85歲以上", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "5月", gender: "女", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "5月", gender: "女", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "5月", gender: "女", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "5月", gender: "女", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "5月", gender: "女", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "5月", gender: "女", age: "85歲以上", first_assess: null, six_assess: null },
+
+            // 6月
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "6月", gender: "男", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "6月", gender: "男", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "6月", gender: "男", age: "70-74歲", first_assess: 1, six_assess: 1 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "6月", gender: "男", age: "75-79歲", first_assess: 1, six_assess: 1 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "6月", gender: "男", age: "80-84歲", first_assess: 0, six_assess: 2 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "6月", gender: "男", age: "85歲以上", first_assess: 1, six_assess: 1 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "6月", gender: "女", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "6月", gender: "女", age: "65-69歲", first_assess: 1, six_assess: 4 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "6月", gender: "女", age: "70-74歲", first_assess: 2, six_assess: 6 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "6月", gender: "女", age: "75-79歲", first_assess: 1, six_assess: 10 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "6月", gender: "女", age: "80-84歲", first_assess: 1, six_assess: 3 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "6月", gender: "女", age: "85歲以上", first_assess: 2, six_assess: 3 },
+
+            // 7月
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "7月", gender: "男", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "7月", gender: "男", age: "65-69歲", first_assess: 2, six_assess: 2 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "7月", gender: "男", age: "70-74歲", first_assess: 3, six_assess: 3 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "7月", gender: "男", age: "75-79歲", first_assess: 2, six_assess: 3 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "7月", gender: "男", age: "80-84歲", first_assess: 1, six_assess: 1 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "7月", gender: "男", age: "85歲以上", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "7月", gender: "女", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "7月", gender: "女", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "7月", gender: "女", age: "70-74歲", first_assess: 2, six_assess: 2 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "7月", gender: "女", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "7月", gender: "女", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "7月", gender: "女", age: "85歲以上", first_assess: null, six_assess: null },
+
+            // 8月
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "8月", gender: "男", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "8月", gender: "男", age: "65-69歲", first_assess: 5, six_assess: 6 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "8月", gender: "男", age: "70-74歲", first_assess: 6, six_assess: 6 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "8月", gender: "男", age: "75-79歲", first_assess: 4, six_assess: 10 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "8月", gender: "男", age: "80-84歲", first_assess: 2, six_assess: 2 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "8月", gender: "男", age: "85歲以上", first_assess: 0, six_assess: 2 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "8月", gender: "女", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "8月", gender: "女", age: "65-69歲", first_assess: 22, six_assess: 28 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "8月", gender: "女", age: "70-74歲", first_assess: 17, six_assess: 30 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "8月", gender: "女", age: "75-79歲", first_assess: 11, six_assess: 16 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "8月", gender: "女", age: "80-84歲", first_assess: 11, six_assess: 13 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "8月", gender: "女", age: "85歲以上", first_assess: 4, six_assess: 6 },
+
+            // 9月
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "9月", gender: "男", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "9月", gender: "男", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "9月", gender: "男", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "9月", gender: "男", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "9月", gender: "男", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "9月", gender: "男", age: "85歲以上", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "9月", gender: "女", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "9月", gender: "女", age: "65-69歲", first_assess: 1, six_assess: 1 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "9月", gender: "女", age: "70-74歲", first_assess: 2, six_assess: 2 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "9月", gender: "女", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "9月", gender: "女", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "9月", gender: "女", age: "85歲以上", first_assess: null, six_assess: null },
+
+            // 10月
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "10月", gender: "男", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "10月", gender: "男", age: "65-69歲", first_assess: 4, six_assess: 4 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "10月", gender: "男", age: "70-74歲", first_assess: 5, six_assess: 5 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "10月", gender: "男", age: "75-79歲", first_assess: 1, six_assess: 2 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "10月", gender: "男", age: "80-84歲", first_assess: 2, six_assess: 2 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "10月", gender: "男", age: "85歲以上", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "10月", gender: "女", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "10月", gender: "女", age: "65-69歲", first_assess: 3, six_assess: 5 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "10月", gender: "女", age: "70-74歲", first_assess: 10, six_assess: 15 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "10月", gender: "女", age: "75-79歲", first_assess: 6, six_assess: 8 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "10月", gender: "女", age: "80-84歲", first_assess: 2, six_assess: 2 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "10月", gender: "女", age: "85歲以上", first_assess: 2, six_assess: 2 },
+
+            // 11月
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "11月", gender: "男", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "11月", gender: "男", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "11月", gender: "男", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "11月", gender: "男", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "11月", gender: "男", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "11月", gender: "男", age: "85歲以上", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "11月", gender: "女", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "11月", gender: "女", age: "65-69歲", first_assess: 1, six_assess: 1 },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "11月", gender: "女", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "11月", gender: "女", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "11月", gender: "女", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "11月", gender: "女", age: "85歲以上", first_assess: null, six_assess: null },
+
+            // 12月
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "12月", gender: "男", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "12月", gender: "男", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "12月", gender: "男", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "12月", gender: "男", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "12月", gender: "男", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "12月", gender: "男", age: "85歲以上", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "12月", gender: "女", age: "65歲以下", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "12月", gender: "女", age: "65-69歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "12月", gender: "女", age: "70-74歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "12月", gender: "女", age: "75-79歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "12月", gender: "女", age: "80-84歲", first_assess: null, six_assess: null },
+            { clinic: "愛迪樂物理治療所", type: "物理治療所", month: "12月", gender: "女", age: "85歲以上", first_assess: null, six_assess: null }
+        ];
+
+        // 宣告全域 Chart 變數，用於銷毀和重新建立
+        let trendChartObj = null;
+        let genderChartObj = null;
+        let ageChartObj = null;
+
+        // 表格過濾模式
+        let tableDisplayMode = 'all'; // 'all' or 'active'
+
+        // 頁面初始化
+        window.onload = function() {
+            lucide.createIcons();
+            applyFilters();
+        };
+
+        // 計算並套用篩選
+        function applyFilters() {
+            const selectedMonth = document.getElementById('filterMonth').value;
+            const selectedGender = document.getElementById('filterGender').value;
+            const selectedAge = document.getElementById('filterAge').value;
+
+            // 1. 篩選數據
+            const filteredData = rawDataset.filter(item => {
+                const matchMonth = (selectedMonth === 'all' || item.month === selectedMonth);
+                const matchGender = (selectedGender === 'all' || item.gender === selectedGender);
+                const matchAge = (selectedAge === 'all' || item.age === selectedAge);
+                return matchMonth && matchGender && matchAge;
+            });
+
+            // 2. 更新 KPI 面板
+            updateKPIs(filteredData);
+
+            // 3. 重新渲染明細表
+            renderTable(filteredData);
+
+            // 4. 更新圖表視覺效果
+            renderTrendChart(filteredData);
+            renderGenderChart(filteredData);
+            renderAgeChart(filteredData);
+        }
+
+        // 重設篩選器
+        function resetFilters() {
+            document.getElementById('filterMonth').value = 'all';
+            document.getElementById('filterGender').value = 'all';
+            document.getElementById('filterAge').value = 'all';
+            document.getElementById('tableSearch').value = '';
+            applyFilters();
+        }
+
+        // 計算 KPI 指標
+        function updateKPIs(data) {
+            let totalFirst = 0;
+            let totalSix = 0;
+            let activeMonths = new Set();
+
+            data.forEach(item => {
+                if (item.first_assess !== null) totalFirst += item.first_assess;
+                if (item.six_assess !== null) {
+                    totalSix += item.six_assess;
+                    activeMonths.add(item.month);
+                }
+            });
+
+            const rate = totalSix > 0 ? ((totalFirst / totalSix) * 100).toFixed(1) : "0.0";
+
+            document.getElementById('kpi-first-assess').innerText = totalFirst;
+            document.getElementById('kpi-six-assess').innerText = totalSix;
+            document.getElementById('kpi-assess-rate').innerText = rate + "%";
+
+            // KPI色澤隨效率變更
+            const rateBg = document.getElementById('kpi-rate-bg');
+            if (parseFloat(rate) >= 80) {
+                rateBg.className = "p-3 bg-emerald-50 rounded-xl text-emerald-600";
+            } else if (parseFloat(rate) >= 50) {
+                rateBg.className = "p-3 bg-amber-50 rounded-xl text-amber-600";
+            } else {
+                rateBg.className = "p-3 bg-rose-50 rounded-xl text-rose-600";
+            }
+
+            // 有效月份總數
+            document.getElementById('kpi-months-count').innerText = `${activeMonths.size} / 12`;
+        }
+
+        // 切換表格檢視模式（顯示全部 vs. 僅顯示有數據者）
+        function toggleTableMode(mode) {
+            tableDisplayMode = mode;
+            const allBtn = document.getElementById('mode-all-btn');
+            const activeBtn = document.getElementById('mode-active-btn');
+
+            if (mode === 'all') {
+                allBtn.className = "px-2.5 py-1.5 rounded-md font-medium transition-all bg-white text-slate-800 shadow-xs";
+                activeBtn.className = "px-2.5 py-1.5 rounded-md font-medium transition-all text-slate-600 hover:text-slate-800";
+            } else {
+                activeBtn.className = "px-2.5 py-1.5 rounded-md font-medium transition-all bg-white text-slate-800 shadow-xs";
+                allBtn.className = "px-2.5 py-1.5 rounded-md font-medium transition-all text-slate-600 hover:text-slate-800";
+            }
+            applyFilters();
+        }
+
+        // 渲染表格資料明細
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            // 按月份排序數據
+            const monthsOrder = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+            let displayData = [...data];
+
+            if (tableDisplayMode === 'active') {
+                displayData = displayData.filter(item => item.first_assess !== null || item.six_assess !== null);
+            }
+
+            // 進行排序與分組小計
+            let lastMonth = '';
+            let monthA = 0, monthB = 0;
+
+            displayData.forEach((item, index) => {
+                // 如果切換月份，且前一個月份有累計，則在適當時候插入小計行 (我們直接手動在結尾或交界處印出)
+                const isRateEmpty = (item.first_assess === null && item.six_assess === null);
+                const rateVal = isRateEmpty ? "-" : (item.six_assess > 0 ? ((item.first_assess / item.six_assess) * 100).toFixed(1) + "%" : "0.0%");
+
+                const row = document.createElement('tr');
+                row.className = isRateEmpty ? "text-slate-400 bg-white hover:bg-slate-50/50 transition-colors" : "hover:bg-slate-50 transition-colors bg-white font-medium text-slate-700";
+                
+                row.innerHTML = `
+                    <td class="p-3 border-b border-slate-100">${item.clinic}</td>
+                    <td class="p-3 border-b border-slate-100">${item.type}</td>
+                    <td class="p-3 border-b border-slate-100 font-semibold">${item.month}</td>
+                    <td class="p-3 border-b border-slate-100">
+                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${item.gender === '男' ? 'bg-sky-50 text-sky-700' : 'bg-rose-50 text-rose-700'}">
+                            ${item.gender}
+                        </span>
+                    </td>
+                    <td class="p-3 border-b border-slate-100">${item.age}</td>
+                    <td class="p-3 border-b border-slate-100 text-right font-semibold">${item.first_assess !== null ? item.first_assess : '-'}</td>
+                    <td class="p-3 border-b border-slate-100 text-right font-semibold">${item.six_assess !== null ? item.six_assess : '-'}</td>
+                    <td class="p-3 border-b border-slate-100 text-right font-bold ${parseFloat(rateVal) > 75 ? 'text-emerald-600' : (parseFloat(rateVal) > 0 ? 'text-amber-600' : 'text-slate-400')}">${rateVal}</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            if (displayData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="p-8 text-center text-slate-400">
+                            <i data-lucide="alert-circle" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
+                            無符合篩選條件之數據
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+            }
+        }
+
+        // 明細表關鍵字搜尋
+        function searchTable() {
+            const input = document.getElementById('tableSearch').value.toUpperCase();
+            const table = document.getElementById('dataTable');
+            const trs = table.getElementsByTagName('tr');
+
+            for (let i = 1; i < trs.length; i++) {
+                let found = false;
+                const tds = trs[i].getElementsByTagName('td');
+                for (let j = 0; j < tds.length; j++) {
+                    if (tds[j]) {
+                        const txtValue = tds[j].textContent || tds[j].innerText;
+                        if (txtValue.toUpperCase().indexOf(input) > -1) {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                trs[i].style.display = found ? "" : "none";
+            }
+        }
+
+        // 月份趨勢 analysis 圖
+        function renderTrendChart(data) {
+            const months = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+            
+            // 計算各月份之加總
+            const firstAssessByMonth = Array(12).fill(0);
+            const sixAssessByMonth = Array(12).fill(0);
+
+            data.forEach(item => {
+                const monthIdx = months.indexOf(item.month);
+                if (monthIdx !== -1) {
+                    firstAssessByMonth[monthIdx] += (item.first_assess || 0);
+                    sixAssessByMonth[monthIdx] += (item.six_assess || 0);
+                }
+            });
+
+            const ratesByMonth = firstAssessByMonth.map((first, idx) => {
+                const six = sixAssessByMonth[idx];
+                return six > 0 ? ((first / six) * 100).toFixed(1) : 0;
+            });
+
+            // 銷毀舊圖表
+            if (trendChartObj) trendChartObj.destroy();
+
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            trendChartObj = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [
+                        {
+                            label: '有執行 6 面向初評 (B)',
+                            data: sixAssessByMonth,
+                            backgroundColor: 'rgba(14, 165, 233, 0.45)',
+                            borderColor: 'rgba(14, 165, 233, 1)',
+                            borderWidth: 1.5,
+                            borderRadius: 6,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: '首次評估人數 (A)',
+                            data: firstAssessByMonth,
+                            backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 1.5,
+                            borderRadius: 6,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: '首次評估率 (%)',
+                            data: ratesByMonth,
+                            type: 'line',
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#f59e0b',
+                            pointHoverRadius: 8,
+                            tension: 0.2,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { font: { family: 'Noto Sans TC' } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.dataset.type === 'line') {
+                                        label += context.raw + '%';
+                                    } else {
+                                        label += context.raw + '人';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { family: 'Noto Sans TC' } } },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: '評估總人數', font: { family: 'Noto Sans TC', weight: 'bold' } },
+                            ticks: { precision: 0 }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: { display: true, text: '評估率 (%)', font: { family: 'Noto Sans TC', weight: 'bold' } },
+                            min: 0,
+                            max: 100,
+                            grid: { drawOnChartArea: false },
+                            ticks: { callback: value => value + '%' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 性別佔比環狀圖
+        function renderGenderChart(data) {
+            let maleFirst = 0;
+            let femaleFirst = 0;
+
+            data.forEach(item => {
+                if (item.gender === '男') maleFirst += (item.first_assess || 0);
+                if (item.gender === '女') femaleFirst += (item.first_assess || 0);
+            });
+
+            // 更新下方性別小說明文字
+            document.getElementById('male-ratio').innerText = `${maleFirst} 人`;
+            document.getElementById('female-ratio').innerText = `${femaleFirst} 人`;
+
+            if (genderChartObj) genderChartObj.destroy();
+
+            const ctx = document.getElementById('genderChart').getContext('2d');
+            
+            if (maleFirst === 0 && femaleFirst === 0) {
+                // 如果無數據，繪製空白佔位
+                genderChartObj = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['無數據'],
+                        datasets: [{
+                            data: [1],
+                            backgroundColor: ['#e2e8f0']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+                return;
+            }
+
+            genderChartObj = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['男性首次評估', '女性首次評估'],
+                    datasets: [{
+                        data: [maleFirst, femaleFirst],
+                        backgroundColor: [
+                            'rgba(56, 189, 248, 0.85)', // Sky blue
+                            'rgba(251, 113, 133, 0.85)'  // Rose
+                        ],
+                        borderColor: ['#fff', '#fff'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = maleFirst + femaleFirst;
+                                    const percentage = ((context.raw / total) * 100).toFixed(1);
+                                    return ` ${context.label}: ${context.raw}人 (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        // 各年齡層成效分析圖
+        function renderAgeChart(data) {
+            const ageGroups = ["65歲以下", "65-69歲", "70-74歲", "75-79歲", "80-84歲", "85歲以上"];
+            
+            const firstByAge = Array(6).fill(0);
+            const sixByAge = Array(6).fill(0);
+
+            data.forEach(item => {
+                const ageIdx = ageGroups.indexOf(item.age);
+                if (ageIdx !== -1) {
+                    firstByAge[ageIdx] += (item.first_assess || 0);
+                    sixByAge[ageIdx] += (item.six_assess || 0);
+                }
+            });
+
+            const ratesByAge = firstByAge.map((first, idx) => {
+                const six = sixByAge[idx];
+                return six > 0 ? ((first / six) * 100).toFixed(1) : 0;
+            });
+
+            if (ageChartObj) ageChartObj.destroy();
+
+            const ctx = document.getElementById('ageChart').getContext('2d');
+            ageChartObj = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ageGroups,
+                    datasets: [
+                        {
+                            label: '首次評估完成人數 (A)',
+                            data: firstByAge,
+                            backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                            borderColor: 'rgba(99, 102, 241, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        },
+                        {
+                            label: '有執行六面向初評人數 (B)',
+                            data: sixByAge,
+                            backgroundColor: 'rgba(226, 232, 240, 0.9)',
+                            borderColor: 'rgba(203, 213, 225, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y', // 水平長條圖
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { font: { family: 'Noto Sans TC' } } },
+                        tooltip: {
+                            callbacks: {
+                                afterBody: function(context) {
+                                    const idx = context[0].dataIndex;
+                                    return `評估率: ${ratesByAge[idx]}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { precision: 0 } },
+                        y: { ticks: { font: { family: 'Noto Sans TC' } } }
+                    }
+                }
+            });
+        }
+
+        // CSV 匯出功能
+        function exportCSV() {
+            const selectedMonth = document.getElementById('filterMonth').value;
+            const selectedGender = document.getElementById('filterGender').value;
+            const selectedAge = document.getElementById('filterAge').value;
+
+            // 取得當下篩選後的陣列
+            const filteredData = rawDataset.filter(item => {
+                const matchMonth = (selectedMonth === 'all' || item.month === selectedMonth);
+                const matchGender = (selectedGender === 'all' || item.gender === selectedGender);
+                const matchAge = (selectedAge === 'all' || item.age === selectedAge);
+                return matchMonth && matchGender && matchAge;
+            });
+
+            let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+            csvContent += "執行院所,機構別,月份,性別,年齡層,首次評估人數(A),有執行6面向初評人數(B),首次評估率(%)\n";
+
+            filteredData.forEach(item => {
+                const isRateEmpty = (item.first_assess === null && item.six_assess === null);
+                const rateVal = isRateEmpty ? "-" : (item.six_assess > 0 ? ((item.first_assess / item.six_assess) * 100).toFixed(1) : "0.0");
+                const row = [
+                    item.clinic,
+                    item.type,
+                    item.month,
+                    item.gender,
+                    item.age,
+                    item.first_assess !== null ? item.first_assess : "",
+                    item.six_assess !== null ? item.six_assess : "",
+                    rateVal
+                ].join(",");
+                csvContent += row + "\n";
+            });
+
+            // 產生隱藏下載連結並啟動
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `愛迪樂_114年物理治療評估報表_篩選結果.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // HTML 網頁自下載功能
+        function downloadHTML() {
+            // 抓取當前頁面之完整外部 HTML 結構，組裝成包含 DOCTYPE 的完整字串
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: "text/html; charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "愛迪樂物理治療所_114年度評估數據分析儀表板.html";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
